@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kunjika Tripathi — Computer Vision &amp; Robotics</title>
+<meta content="Computer vision &amp; robotics researcher, IIT Kharagpur. Camera calibration, structure-from-motion, 3D reconstruction, robotics perception." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg-0:#080B10;
+  --bg-1:#0D131C;
+  --bg-2:#121A26;
+  --bg-3:#182233;
+  --line:#22303F;
+  --line-soft:#1A2531;
+  --text-0:#EDF1F6;
+  --text-1:#AEB9C7;
+  --text-2:#78859A;
+  --teal:#5FD6CC;
+  --teal-dim:#2E5E5C;
+  --amber:#EDA646;
+  --amber-dim:#5B4526;
+  --red-soft:#D8695F;
+  --radius:3px;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-0);
+  color:var(--text-0);
+  font-family:var(--font-body);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size:64px 64px;
+  background-position:-1px -1px;
+}
+@media(prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+}
+a{color:inherit;text-decoration:none;}
+::selection{background:var(--teal-dim);color:#fff;}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+@media(max-width:640px){.wrap{padding:0 20px;}}
+
+/* ---------- corner marker (calibration corner motif) ---------- */
+.corner{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;position:relative;flex-shrink:0;
+}
+.corner::before,.corner::after{
+  content:"";position:absolute;background:var(--teal);
+}
+.corner::before{width:100%;height:1px;top:50%;transform:translateY(-50%);}
+.corner::after{height:100%;width:1px;left:50%;transform:translateX(-50%);}
+.corner span{
+  width:6px;height:6px;border-radius:50%;border:1px solid var(--teal);
+  background:var(--bg-0);position:relative;z-index:1;
+}
+
+/* ---------- nav ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(8,11,16,0.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line-soft);
+}
+nav.wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:14px;letter-spacing:0.02em;color:var(--text-0);}
+.brand b{font-weight:600;}
+.navlinks{display:flex;gap:28px;font-family:var(--font-mono);font-size:12.5px;letter-spacing:0.03em;text-transform:uppercase;}
+.navlinks a{color:var(--text-1);transition:color .15s;position:relative;padding:4px 0;}
+.navlinks a:hover{color:var(--teal);}
+.navlinks a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--teal);transition:width .2s;}
+.navlinks a:hover::after{width:100%;}
+@media(max-width:720px){.navlinks{display:none;}}
+
+/* ---------- hero ---------- */
+.hero{
+  padding:168px 0 90px;
+  position:relative;
+  overflow:hidden;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-mono);font-size:12.5px;letter-spacing:0.08em;
+  color:var(--teal);text-transform:uppercase;margin-bottom:26px;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px var(--teal-dim);}
+.hero-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:56px;align-items:center;}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;}}
+
+h1.headline{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:clamp(34px,4.6vw,54px);
+  line-height:1.08;
+  letter-spacing:-0.01em;
+  color:var(--text-0);
+  margin-bottom:22px;
+}
+h1.headline .em{color:var(--teal);font-style:normal;}
+.hero p.lede{
+  font-size:17px;color:var(--text-1);max-width:52ch;margin-bottom:34px;
+}
+.hero p.lede b{color:var(--text-0);font-weight:600;}
+
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:40px;}
+.btn{
+  font-family:var(--font-mono);font-size:13px;letter-spacing:0.02em;
+  padding:12px 20px;border-radius:var(--radius);
+  display:inline-flex;align-items:center;gap:8px;
+  transition:all .15s ease;
+}
+.btn-primary{background:var(--teal);color:#06121A;font-weight:600;}
+.btn-primary:hover{background:#7EE4DB;transform:translateY(-1px);}
+.btn-ghost{border:1px solid var(--line);color:var(--text-0);}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal);}
+
+.contact-row{display:flex;flex-wrap:wrap;gap:20px;font-family:var(--font-mono);font-size:12.5px;color:var(--text-2);}
+.contact-row a{color:var(--text-1);border-bottom:1px solid transparent;}
+.contact-row a:hover{color:var(--teal);border-color:var(--teal);}
+
+/* hero visual: calibration canvas */
+.calib-panel{
+  background:var(--bg-1);border:1px solid var(--line);border-radius:6px;
+  padding:18px;position:relative;
+}
+.calib-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-family:var(--font-mono);font-size:11px;color:var(--text-2);letter-spacing:0.04em;text-transform:uppercase;}
+.calib-head .live{color:var(--amber);display:flex;align-items:center;gap:6px;}
+.calib-head .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+canvas#calib{width:100%;height:260px;display:block;border-radius:4px;background:
+  radial-gradient(circle at 30% 20%, rgba(95,214,204,0.06), transparent 60%),
+  var(--bg-2);}
+.calib-readout{
+  display:flex;justify-content:space-between;margin-top:12px;
+  font-family:var(--font-mono);font-size:12px;color:var(--text-2);
+  border-top:1px solid var(--line-soft);padding-top:12px;
+}
+.calib-readout b{color:var(--teal);font-weight:600;}
+
+/* stat ticker under hero */
+.stat-strip{
+  border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+  padding:22px 0;margin-top:8px;
+}
+.stat-strip .wrap{display:flex;flex-wrap:wrap;gap:0;}
+.stat-item{
+  flex:1 1 150px;padding:0 24px;border-left:1px solid var(--line-soft);
+}
+.stat-item:first-child{border-left:none;padding-left:0;}
+.stat-item b{
+  display:block;font-family:var(--font-mono);font-size:22px;color:var(--teal);font-weight:600;
+}
+.stat-item span{font-size:12px;color:var(--text-2);}
+
+/* ---------- section shell ---------- */
+section{padding:96px 0;}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:44px;}
+.section-tag{font-family:var(--font-mono);font-size:12px;color:var(--teal);letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;}
+.section-head h2{font-family:var(--font-display);font-weight:600;font-size:clamp(24px,3vw,32px);color:var(--text-0);}
+.section-rule{flex:1;height:1px;background:var(--line-soft);}
+
+/* about */
+.about-block{display:grid;grid-template-columns:1fr 1fr;gap:60px;}
+@media(max-width:800px){.about-block{grid-template-columns:1fr;}}
+.about-block p{color:var(--text-1);font-size:16px;margin-bottom:16px;}
+.about-block p b{color:var(--text-0);}
+.about-facts{display:flex;flex-direction:column;gap:0;border:1px solid var(--line-soft);border-radius:4px;overflow:hidden;}
+.fact{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line-soft);font-size:13.5px;}
+.fact:last-child{border-bottom:none;}
+.fact span:first-child{color:var(--text-2);font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.04em;}
+.fact span:last-child{color:var(--text-0);text-align:right;}
+
+/* research feature card */
+.feature-card{
+  background:var(--bg-1);border:1px solid var(--line);border-radius:6px;
+  padding:38px;position:relative;overflow:hidden;
+}
+.feature-card::before{
+  content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--teal);
+}
+.feature-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;}
+.feature-top h3{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--text-0);}
+.feature-meta{font-family:var(--font-mono);font-size:12px;color:var(--text-2);}
+.feature-card p{color:var(--text-1);font-size:15.5px;max-width:74ch;margin-bottom:20px;}
+.feature-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+.tag{
+  font-family:var(--font-mono);font-size:11.5px;color:var(--teal);
+  border:1px solid var(--teal-dim);background:rgba(95,214,204,0.06);
+  padding:5px 10px;border-radius:3px;letter-spacing:.02em;
+}
+.feature-stats{display:flex;gap:40px;flex-wrap:wrap;}
+.feature-stats div b{display:block;font-family:var(--font-mono);color:var(--amber);font-size:19px;}
+.feature-stats div span{font-size:12px;color:var(--text-2);}
+
+/* impact grid */
+.impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:4px;overflow:hidden;}
+@media(max-width:760px){.impact-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.impact-grid{grid-template-columns:1fr;}}
+.impact-cell{background:var(--bg-1);padding:28px 26px;transition:background .15s;}
+.impact-cell:hover{background:var(--bg-2);}
+.impact-cell b{display:block;font-family:var(--font-mono);font-size:30px;color:var(--teal);font-weight:600;margin-bottom:6px;}
+.impact-cell span{font-size:13px;color:var(--text-2);}
+
+/* project cards */
+.cat-block{margin-bottom:64px;}
+.cat-block:last-child{margin-bottom:0;}
+.cat-label{
+  display:flex;align-items:center;gap:10px;font-family:var(--font-mono);
+  font-size:12.5px;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:22px;
+}
+.card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+@media(max-width:760px){.card-grid{grid-template-columns:1fr;}}
+.card{
+  background:var(--bg-1);border:1px solid var(--line);border-radius:5px;
+  padding:24px;transition:border-color .15s, transform .15s;
+  display:flex;flex-direction:column;
+}
+.card:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+.card h4{font-family:var(--font-display);font-size:16.5px;font-weight:600;color:var(--text-0);margin-bottom:10px;}
+.card p{font-size:14px;color:var(--text-1);margin-bottom:16px;flex:1;}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.card .tags .tag{font-size:10.5px;padding:3px 8px;}
+.card .card-link{font-family:var(--font-mono);font-size:12px;color:var(--teal);display:inline-flex;align-items:center;gap:6px;margin-top:auto;}
+.card .card-link:hover{text-decoration:underline;}
+
+/* full-width feature cards for open source */
+.os-card{
+  background:var(--bg-1);border:1px solid var(--line);border-radius:5px;padding:26px;margin-bottom:16px;
+}
+.os-card:last-child{margin-bottom:0;}
+.os-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+.os-top h4{font-family:var(--font-display);font-size:17px;color:var(--text-0);}
+.os-top .repo{font-family:var(--font-mono);font-size:12px;color:var(--text-2);}
+.os-card p{font-size:14.5px;color:var(--text-1);margin-bottom:12px;}
+.os-links{display:flex;gap:18px;font-family:var(--font-mono);font-size:12px;}
+.os-links a{color:var(--teal);}
+.os-links a:hover{text-decoration:underline;}
+
+/* skills */
+.skills-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:4px;overflow:hidden;}
+@media(max-width:800px){.skills-grid{grid-template-columns:repeat(2,1fr);}}
+.skill-cell{background:var(--bg-1);padding:22px;}
+.skill-cell h5{font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);margin-bottom:12px;}
+.skill-cell ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.skill-cell li{font-size:13.5px;color:var(--text-1);}
+
+/* footer */
+footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
+.footer-head{font-family:var(--font-display);font-weight:600;font-size:clamp(26px,3.6vw,40px);color:var(--text-0);max-width:16ch;margin-bottom:30px;}
+.interest-tags{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:44px;}
+.footer-contact{display:flex;flex-wrap:wrap;gap:32px;font-family:var(--font-mono);font-size:14px;margin-bottom:50px;}
+.footer-contact a{color:var(--text-0);border-bottom:1px solid var(--line);padding-bottom:2px;}
+.footer-contact a:hover{color:var(--teal);border-color:var(--teal);}
+.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-2);border-top:1px solid var(--line-soft);padding-top:24px;}
+</style>
+</head>
+<body>
+<header>
+<nav class="wrap">
+<div class="brand">
+<span class="corner"><span></span></span>
+<span>KUNJIKA TRIPATHI</span>
+</div>
+<div class="navlinks">
+<a href="#research">Research</a>
+<a href="#work">Work</a>
+<a href="#skills">Skills</a>
+<a href="#contact">Contact</a>
+</div>
+</nav>
+</header>
+<main>
+<!-- HERO -->
+<section class="hero wrap">
+<div class="hero-grid">
+<div>
+<div class="eyebrow"><span class="dot"></span>IIT Kharagpur — Computer Vision &amp; Robotics</div>
+<h1 class="headline">Building <span class="em">computer vision systems</span> for robotics, automation, and intelligent systems.</h1>
+<p class="lede">I build production-oriented computer vision pipelines spanning camera calibration, multi-view geometry, 3D reconstruction, ROS 2, and open-source engineering. I enjoy turning research ideas into robust software.</p>
+<div class="cta-row">
+<a class="btn btn-primary" href="#research">View research →</a>
+<a class="btn btn-ghost" href="#work">See projects</a>
+<a class="btn btn-ghost" href="#contact">Get in touch</a>
+</div>
+<div class="contact-row">
+<a href="mailto:kunjikatripathi.24@kgpian.iitkgp.ac.in">kunjikatripathi.24@kgpian.iitkgp.ac.in</a>
+<a href="tel:+919259304951">+91 92593 04951</a>
+<a href="https://github.com/kunjikakgp" rel="noopener" target="_blank">github.com/kunjikakgp</a>
+</div>
+</div>
+<div class="calib-panel">
+<div class="calib-head">
+<span>fisheye_calibration.py</span>
+<span class="live">converging</span>
+</div>
+<canvas height="260" id="calib" width="480"></canvas>
+<div class="calib-readout">
+<span>reprojection error → <b id="err-readout">0.50px</b></span>
+<span id="iter-readout">iter 0000</span>
+</div>
+</div>
+</div>
+</section>
+<!-- STAT STRIP -->
+<div class="stat-strip">
+<div class="wrap">
+<div class="stat-item"><b>0.5px</b><span>Fisheye calibration reprojection error</span></div>
+<div class="stat-item"><b>600+</b><span>Images in dense COLMAP reconstruction</span></div>
+<div class="stat-item"><b>7,336</b><span>Inliers, point cloud registration</span></div>
+<div class="stat-item"><b>8.97</b><span>CGPA, IIT Kharagpur</span></div>
+<div class="stat-item"><b>172</b><span>Steps, FSM maze solver</span></div>
+</div>
+</div>
+<!-- ABOUT -->
+<section class="wrap" id="about">
+<div class="section-head">
+<span class="section-tag">// about</span>
+<div class="section-rule"></div>
+</div>
+<div class="about-block">
+<div>
+<p>I'm an <b>Applied Geology undergraduate at IIT Kharagpur (8.97/10 CGPA)</b> who ended up living in multi-view geometry and robotics perception. I build systems that take raw images or sensor streams and turn them into calibrated, measured geometry — camera parameters, point clouds, and trajectories that are accurate enough to trust.</p>
+<p>Research intern at <b>SysCon Lab, IIT Bombay</b>, working on fisheye calibration and COLMAP reconstruction for a spherical robot. Outside the lab, I contribute to production open-source vision tools (<b>nerfstudio</b>, <b>Polycam</b>) and compete in national robotics competitions (e-Yantra, MathWorks Minidrone).</p>
+<p>Cross-disciplinary by training — geology, robotics, computer vision, and embedded systems — with a habit of shipping things that get measured, not just described.</p>
+</div>
+<div class="about-facts">
+<div class="fact"><span>Based in</span><span>India · open to remote</span></div>
+<div class="fact"><span>Focus</span><span>Multi-view geometry, camera calibration, SfM</span></div>
+<div class="fact"><span>Current work</span><span>next-generation geometric vision (bundle adjustment + 2D priors)</span></div>
+<div class="fact"><span>Lab</span><span>SysCon Lab, IIT Bombay</span></div>
+<div class="fact"><span>Competitions</span><span>e-Yantra, MathWorks Minidrone</span></div>
+<div class="fact"><span>Degree</span><span>B.S. (Hons.) Applied Geology, IIT Kharagpur</span></div>
+</div>
+</div>
+</section>
+<!-- RESEARCH -->
+<section class="wrap" id="research">
+<div class="section-head">
+<span class="section-tag">// research</span>
+<div class="section-rule"></div>
+</div>
+<div class="feature-card">
+<div class="feature-top">
+<h3>Fisheye Camera Calibration &amp; Reconstruction for a Spherical Robot</h3>
+<span class="feature-meta">SysCon Lab, IIT Bombay · Research Internship</span>
+</div>
+<p>Developed and automated an end-to-end fisheye-camera reconstruction pipeline for a spherical robot. Reimplemented the OCamCalib pipeline in Python from first principles, including a manually derived sign-disambiguation criterion for robust fisheye calibration. Investigated and documented COLMAP reconstruction failure modes at scale.</p>
+<div class="feature-tags">
+<span class="tag">Python</span>
+<span class="tag">OCamCalib</span>
+<span class="tag">COLMAP</span>
+<span class="tag">Fisheye Geometry</span>
+<span class="tag">Bundle Adjustment</span>
+</div>
+<div class="feature-stats">
+<div><b>0.5px</b><span>reprojection error</span></div>
+<div><b>600+</b><span>images processed</span></div>
+<div><b>Sparse + Dense</b><span>reconstruction modes</span></div>
+</div>
+</div>
+</section>
+<!-- IMPACT -->
+<section class="wrap" id="impact">
+<div class="section-head">
+<span class="section-tag">// impact at a glance</span>
+<div class="section-rule"></div>
+</div>
+<div class="impact-grid">
+<div class="impact-cell"><b>0.5px</b><span>Reprojection error — Scaramuzza fisheye calibration pipeline</span></div>
+<div class="impact-cell"><b>600+</b><span>Fisheye images — sparse + dense COLMAP reconstruction</span></div>
+<div class="impact-cell"><b>7,336 / 0.28m</b><span>Inliers / median error — Umeyama point cloud registration</span></div>
+<div class="impact-cell"><b>Open Source</b><span>Merged research contributions</span></div>
+<div class="impact-cell"><b>172 steps</b><span>FSM maze solver — e-Yantra Robotics Competition</span></div>
+<div class="impact-cell"><b>8.97 / 10</b><span>CGPA — B.S. (Hons.) Applied Geology, IIT Kharagpur</span></div>
+</div>
+</section>
+<!-- WORK -->
+<section class="wrap" id="work">
+<div class="section-head">
+<span class="section-tag">// selected work</span>
+<div class="section-rule"></div>
+</div>
+<div class="cat-block">
+<div class="cat-label"><span class="corner"><span></span></span>Computer Vision</div>
+<div class="card-grid">
+<div class="card">
+<h4>Equirectangular → Perspective</h4>
+<p>Converts equirectangular panoramas into perspective views using spherical projection and backward image mapping.</p>
+<div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">Spherical Projection</span></div>
+</div>
+<div class="card">
+<h4>Sparse Reconstruction</h4>
+<p>3D scene reconstruction from multiple 2D images using feature detection, matching, and triangulation to build point clouds.</p>
+<div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">SfM</span></div>
+</div>
+<div class="card">
+<h4>Dense Reconstruction</h4>
+<p>Complete 3D surface reconstruction generating dense depth maps and point clouds from stereo and multi-view image sets.</p>
+<div class="tags"><span class="tag">Stereo Vision</span><span class="tag">Depth Estimation</span></div>
+</div>
+<div class="card">
+<h4>Optical Flow</h4>
+<p>Motion tracking between video frames using Lucas-Kanade (sparse) and Farneback (dense) algorithms for object tracking.</p>
+<div class="tags"><span class="tag">Lucas-Kanade</span><span class="tag">Farneback</span></div>
+</div>
+<div class="card">
+<h4>Image Stitching — Panorama</h4>
+<p>A complete pipeline for creating seamless panoramic images from multiple overlapping photographs.</p>
+<div class="tags"><span class="tag">Feature Matching</span><span class="tag">Homography</span></div>
+</div>
+<div class="card">
+<h4>Point Cloud Registration</h4>
+<p>Umeyama-based registration aligning point clouds with high inlier counts and sub-meter median error.</p>
+<div class="tags"><span class="tag">Umeyama</span><span class="tag">ICP</span><span class="tag">Point Clouds</span></div>
+</div>
+</div>
+</div>
+<div class="cat-block">
+<div class="cat-label"><span class="corner"><span></span></span>Open-Source Contributions</div>
+<div class="os-card">
+<div class="os-top">
+<h4>nerfstudio</h4>
+<span class="repo">nerfstudio-project/nerfstudio · 850+ issues, actively maintained</span>
+</div>
+<p>Submitted PR #3772 documenting the axis-convention / coordinate-frame logic for issue #2474, verified numerically against 1,000 random rotations before submitting. Staged a second PR correcting an incomplete community answer on issue #3698, covering metric-scale translations and <code>auto_scale_poses</code> behavior.</p>
+<div class="os-links">
+<a href="https://github.com/nerfstudio-project/nerfstudio/pull/3772" rel="noopener" target="_blank">PR #3772 →</a>
+</div>
+</div>
+<div class="os-card">
+<div class="os-top">
+<h4>PolyCam / polyform</h4>
+<span class="repo">PolyCam/polyform</span>
+</div>
+<p>Built a converter from Polycam's native LiDAR-scan export format into COLMAP's standard text model (cameras.txt / images.txt / points3D.txt). PR #17 adds the converter; PR #18 documents metric-scale behavior and closes issue #8.</p>
+<div class="os-links">
+<a href="https://github.com/PolyCam/polyform" rel="noopener" target="_blank">Repository →</a>
+</div>
+</div>
+</div>
+<div class="cat-block">
+<div class="cat-label"><span class="corner"><span></span></span>Robotics Software Stack</div>
+<div class="card-grid">
+<div class="card">
+<h4>AutoDRIVE AGV — Pure Pursuit Controller</h4>
+<p>UG Researcher, Autonomous Ground Vehicle Autonomy &amp; Intelligence (Apr 2025 – Feb 2026). Implemented and tuned a Pure Pursuit path-tracking controller in the AutoDRIVE simulation ecosystem, improving trajectory-tracking stability, and configured the full ROS 2 stack — nodes, topics, launch files — for simulation-based validation.</p>
+<div class="tags"><span class="tag">ROS 2</span><span class="tag">Pure Pursuit</span><span class="tag">AutoDRIVE</span></div>
+</div>
+<div class="card">
+<h4>TurtleBot3 — ROS 2 / Gazebo Fundamentals</h4>
+<p>Set up and drove a TurtleBot3 in Gazebo/RViz: launch files, keyboard teleoperation, tf2 transform trees, URDF robot description, and camera-plugin sensor integration.</p>
+<div class="tags"><span class="tag">ROS 2</span><span class="tag">Gazebo</span><span class="tag">RViz</span><span class="tag">URDF</span></div>
+</div>
+</div>
+</div>
+<div class="cat-block">
+<div class="cat-label"><span class="corner"><span></span></span>Hardware Design — Verilog</div>
+<div class="card-grid">
+<div class="card">
+<h4>RISC-V CPU</h4>
+<p>A fully functional 32-bit processor built from the ground up, implementing the complete RV32I base instruction set (40+ instructions) with custom datapath, ALU, control logic, branching, memory interfacing, and register file.</p>
+<div class="tags"><span class="tag">Verilog</span><span class="tag">RV32I</span><span class="tag">Digital Design</span></div>
+</div>
+<div class="card">
+<h4>MazeSolver Bot</h4>
+<p>Autonomous maze exploration using intelligent pathfinding with depth-first search and dynamic cell classification for complete maze traversal.</p>
+<div class="tags"><span class="tag">DFS</span><span class="tag">FSM</span><span class="tag">Verilog</span></div>
+</div>
+<div class="card">
+<h4>Frequency Scaler &amp; PWM Generator</h4>
+<p>Clock division and pulse-width modulation modules for generating precise timing signals and motor control outputs.</p>
+<div class="tags"><span class="tag">Verilog</span><span class="tag">PWM</span><span class="tag">Clock Division</span></div>
+</div>
+</div>
+</div>
+<div class="cat-block">
+<div class="cat-label"><span class="corner"><span></span></span>Developer Tools</div>
+<div class="card-grid">
+<div class="card">
+<h4>Notion Highlighter</h4>
+<p>Chrome extension to highlight, annotate, and save text from Claude, ChatGPT, Gemini, and NotebookLM straight to Notion — independent tools for highlighting and writing your own notes, nothing sent until you hit save.</p>
+<div class="tags"><span class="tag">Chrome Extension</span><span class="tag">Notion API</span></div>
+<a class="card-link" href="https://github.com/kunjikakgp/notion-highlighter" rel="noopener" target="_blank">github.com/kunjikakgp/notion-highlighter →</a>
+</div>
+<div class="card">
+<h4>CP Notes Saver (DSA Notes)</h4>
+<p>Chrome extension for saving notes while solving problems on LeetCode and Codeforces, paired with a React + Supabase dashboard to review them.</p>
+<div class="tags"><span class="tag">Chrome Extension</span><span class="tag">React</span><span class="tag">Supabase</span></div>
+<a class="card-link" href="https://github.com/kunjikakgp/dsa_notes_chromeextension" rel="noopener" target="_blank">github.com/kunjikakgp/dsa_notes_chromeextension →</a>
+</div>
+</div>
+</div>
+</section>
+<!-- SKILLS -->
+<section class="wrap" id="skills">
+<div class="section-head">
+<span class="section-tag">// technical skills</span>
+<div class="section-rule"></div>
+</div>
+<div class="skills-grid">
+<div class="skill-cell">
+<h5>Languages</h5>
+<ul><li>Python</li><li>C++</li><li>C</li><li>Verilog</li></ul>
+</div>
+<div class="skill-cell">
+<h5>Computer Vision</h5>
+<ul><li>OpenCV</li><li>COLMAP</li><li>Multi-view Geometry</li><li>Camera Calibration</li><li>SfM</li><li>Optical Flow</li></ul>
+</div>
+<div class="skill-cell">
+<h5>Robotics</h5>
+<ul><li>ROS 2</li><li>Gazebo</li><li>RViz</li><li>Pure Pursuit</li><li>URDF / tf2</li></ul>
+</div>
+<div class="skill-cell">
+<h5>Deep Learning &amp; Tools</h5>
+<ul><li>PyTorch</li><li>Git</li><li>Linux</li></ul>
+</div>
+</div>
+</section>
+<!-- FOOTER / CONTACT -->
+<footer class="wrap" id="contact">
+<div class="footer-head">Open to internships and full-time roles in Computer Vision, Robotics, AI, and Intelligent Systems.</div>
+<div class="interest-tags">
+<span class="tag">Computer Vision</span>
+<span class="tag">3D Reconstruction</span>
+<span class="tag">Multi-View Geometry</span>
+<span class="tag">Robotics</span>
+<span class="tag">Vision-Language Models</span>
+</div>
+<div class="footer-contact">
+<a href="mailto:kunjikatripathi.24@kgpian.iitkgp.ac.in">kunjikatripathi.24@kgpian.iitkgp.ac.in</a>
+<a href="tel:+919259304951">+91 92593 04951</a>
+<a href="https://github.com/kunjikakgp" rel="noopener" target="_blank">github.com/kunjikakgp</a>
+</div>
+<div class="footer-bottom">
+<span>Kunjika Tripathi — IIT Kharagpur</span>
+<span>Computer Vision · Multi-View Geometry · Robotics</span>
+</div>
+</footer>
+</main>
+<script>
+// Calibration-grid reprojection animation — signature hero element.
+(function(){
+  const canvas = document.getElementById('calib');
+  const ctx = canvas.getContext('2d');
+  const errEl = document.getElementById('err-readout');
+  const iterEl = document.getElementById('iter-readout');
+  let w, h, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    w = rect.width; h = rect.height;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const cols = 7, rows = 5;
+  const marginX = 40, marginY = 30;
+  let points = [];
+
+  function buildGrid(){
+    points = [];
+    const gw = w - marginX*2, gh = h - marginY*2;
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const tx = marginX + (gw*c)/(cols-1);
+        const ty = marginY + (gh*r)/(rows-1);
+        points.push({
+          tx, ty,
+          x: tx + (Math.random()-0.5)*70,
+          y: ty + (Math.random()-0.5)*70,
+          phase: Math.random()*Math.PI*2
+        });
+      }
+    }
+  }
+  buildGrid();
+
+  let t = 0, iter = 0, cycle = 0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+
+    // faint target grid lines
+    ctx.strokeStyle = 'rgba(95,214,204,0.10)';
+    ctx.lineWidth = 1;
+    for(let c=0;c<cols;c++){
+      const tx = marginX + ((w-marginX*2)*c)/(cols-1);
+      ctx.beginPath(); ctx.moveTo(tx, marginY); ctx.lineTo(tx, h-marginY); ctx.stroke();
+    }
+    for(let r=0;r<rows;r++){
+      const ty = marginY + ((h-marginY*2)*r)/(rows-1);
+      ctx.beginPath(); ctx.moveTo(marginX, ty); ctx.lineTo(w-marginX, ty); ctx.stroke();
+    }
+
+    const conv = Math.min(1, cycle/220); // 0 -> scattered, 1 -> converged
+    let totalErr = 0;
+
+    points.forEach(p=>{
+      const jitter = reduceMotion ? 0 : Math.sin(t*0.02 + p.phase) * 3 * (1-conv);
+      const cx = p.x + (p.tx - p.x) * conv;
+      const cy = p.y + (p.ty - p.y) * conv;
+      const px = cx + jitter, py = cy + jitter;
+
+      // target marker
+      ctx.strokeStyle = 'rgba(237,166,70,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p.tx, p.ty, 3, 0, Math.PI*2); ctx.stroke();
+
+      // detected point + error line
+      const err = Math.hypot(px-p.tx, py-p.ty);
+      totalErr += err;
+      ctx.strokeStyle = 'rgba(216,105,95,0.35)';
+      ctx.beginPath(); ctx.moveTo(p.tx,p.ty); ctx.lineTo(px,py); ctx.stroke();
+
+      ctx.fillStyle = '#5FD6CC';
+      ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI*2); ctx.fill();
+    });
+
+    const avgErr = (totalErr/points.length) * (1-conv*0.985);
+    errEl.textContent = (0.5 + avgErr*0.18).toFixed(2) + 'px';
+    iterEl.textContent = 'iter ' + String(iter).padStart(4,'0');
+
+    t++;
+    cycle++;
+    if(cycle % 3 === 0) iter++;
+    if(cycle > 320){ cycle = 0; iter = 0; buildGrid(); }
+
+    requestAnimationFrame(draw);
+  }
+  if(!reduceMotion){
+    requestAnimationFrame(draw);
+  } else {
+    cycle = 220; draw();
+  }
+})();
+</script>
+</body>
+</html>
