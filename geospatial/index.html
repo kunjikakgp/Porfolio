@@ -299,19 +299,17 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 </div>
 <div class="contact-row">
 <a href="mailto:kunjikatripathi.24@kgpian.iitkgp.ac.in">kunjikatripathi.24@kgpian.iitkgp.ac.in</a>
-<a href="tel:+919259304951">+91 92593 04951</a>
 <a href="https://github.com/kunjikakgp" rel="noopener" target="_blank">github.com/kunjikakgp</a>
 </div>
 </div>
 <div class="calib-panel">
 <div class="calib-head">
 <span>fisheye_calibration.py</span>
-<span class="live">converging</span>
+<span class="live">illustration</span>
 </div>
 <canvas height="260" id="calib" width="480"></canvas>
 <div class="calib-readout">
-<span>reprojection error → <b id="err-readout">0.50px</b></span>
-<span id="iter-readout">iter 0000</span>
+<span>animated illustration, not measured data</span>
 </div>
 </div>
 </div>
@@ -319,9 +317,6 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 <!-- STAT STRIP -->
 <div class="stat-strip">
 <div class="wrap">
-<div class="stat-item"><b>0.5px</b><span>Fisheye calibration reprojection error</span></div>
-<div class="stat-item"><b>600+</b><span>Images in dense COLMAP reconstruction</span></div>
-<div class="stat-item"><b>7,336</b><span>Inliers, point cloud registration</span></div>
 <div class="stat-item"><b>8.97</b><span>CGPA, IIT Kharagpur</span></div>
 <div class="stat-item"><b>172</b><span>Steps, FSM maze solver</span></div>
 </div>
@@ -368,8 +363,6 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 <span class="tag">Bundle Adjustment</span>
 </div>
 <div class="feature-stats">
-<div><b>0.5px</b><span>reprojection error</span></div>
-<div><b>600+</b><span>images processed</span></div>
 <div><b>Sparse + Dense</b><span>reconstruction modes</span></div>
 </div>
 </div>
@@ -381,10 +374,7 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 <div class="section-rule"></div>
 </div>
 <div class="impact-grid">
-<div class="impact-cell"><b>0.5px</b><span>Reprojection error — Scaramuzza fisheye calibration pipeline</span></div>
-<div class="impact-cell"><b>600+</b><span>Fisheye images — sparse + dense COLMAP reconstruction</span></div>
-<div class="impact-cell"><b>7,336 / 0.28m</b><span>Inliers / median error — Umeyama point cloud registration</span></div>
-<div class="impact-cell"><b>Open Source</b><span>Merged research contributions</span></div>
+<div class="impact-cell"><b>Open Source</b><span>Research contributions submitted</span></div>
 <div class="impact-cell"><b>172 steps</b><span>FSM maze solver — e-Yantra Robotics Competition</span></div>
 <div class="impact-cell"><b>8.97 / 10</b><span>CGPA — B.S. (Hons.) Applied Geology, IIT Kharagpur</span></div>
 </div>
@@ -425,7 +415,7 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 </div>
 <div class="card">
 <h4>Point Cloud Registration</h4>
-<p>Umeyama-based registration aligning point clouds with high inlier counts and sub-meter median error.</p>
+<p>Umeyama-based registration aligning point clouds.</p>
 <div class="tags"><span class="tag">Umeyama</span><span class="tag">ICP</span><span class="tag">Point Clouds</span></div>
 </div>
 </div>
@@ -495,7 +485,7 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 <h4>Notion Highlighter</h4>
 <p>Chrome extension to highlight, annotate, and save text from Claude, ChatGPT, Gemini, and NotebookLM straight to Notion — independent tools for highlighting and writing your own notes, nothing sent until you hit save.</p>
 <div class="tags"><span class="tag">Chrome Extension</span><span class="tag">Notion API</span></div>
-<a class="card-link" href="https://github.com/kunjikakgp/notion-highlighter" rel="noopener" target="_blank">github.com/kunjikakgp/notion-highlighter →</a>
+<a class="card-link" href="https://github.com/kunjikakgp/my-highlighter" rel="noopener" target="_blank">github.com/kunjikakgp/my-highlighter →</a>
 </div>
 <div class="card">
 <h4>CP Notes Saver (DSA Notes)</h4>
@@ -543,7 +533,6 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 </div>
 <div class="footer-contact">
 <a href="mailto:kunjikatripathi.24@kgpian.iitkgp.ac.in">kunjikatripathi.24@kgpian.iitkgp.ac.in</a>
-<a href="tel:+919259304951">+91 92593 04951</a>
 <a href="https://github.com/kunjikakgp" rel="noopener" target="_blank">github.com/kunjikakgp</a>
 </div>
 <div class="footer-bottom">
@@ -557,8 +546,6 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
 (function(){
   const canvas = document.getElementById('calib');
   const ctx = canvas.getContext('2d');
-  const errEl = document.getElementById('err-readout');
-  const iterEl = document.getElementById('iter-readout');
   let w, h, dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   function resize(){
@@ -633,10 +620,6 @@ footer{padding:90px 0 60px;border-top:1px solid var(--line-soft);}
       ctx.fillStyle = '#5FD6CC';
       ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI*2); ctx.fill();
     });
-
-    const avgErr = (totalErr/points.length) * (1-conv*0.985);
-    errEl.textContent = (0.5 + avgErr*0.18).toFixed(2) + 'px';
-    iterEl.textContent = 'iter ' + String(iter).padStart(4,'0');
 
     t++;
     cycle++;
